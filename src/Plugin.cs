@@ -88,8 +88,11 @@ public sealed class Plugin : IDalamudPlugin, IDisposable
             var registered = _commandManager.AddHandler(command,
                 new CommandInfo((_, _) => ConfigUi.Toggle())
                 {
-                    HelpMessage = "Toggle ActionEffectRangeReborn settings. Commands: /actioneffectrange, /aer, /aerr",
-                    ShowInHelp = true
+                    // Only the primary command is listed; the aliases would repeat the same entry.
+                    HelpMessage = command == ConfigCommands[0]
+                        ? "Toggle ActionEffectRangeReborn settings. Aliases: /aer, /aerr"
+                        : "Toggle ActionEffectRangeReborn settings.",
+                    ShowInHelp = command == ConfigCommands[0]
                 });
             if (!registered)
                 PluginLog.Warning($"Could not register chat command {command} - another plugin may already use it.");
