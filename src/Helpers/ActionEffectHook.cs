@@ -83,6 +83,14 @@ internal unsafe static class ActionEffectHook
                 return;
             }
 
+            // The player also "casts" items and general actions. Their ids are not action ids
+            // (they can collide with unrelated action sheet rows), so they are never drawn.
+            if (isPlayerSource && ActionWatcher.TryConsumeSuppressedSeq(sourceSeq))
+            {
+                _hook?.Original(casterEntityId, casterPtr, targetPos, header, effects, targetEntityIds);
+                return;
+            }
+
             if (!Game.IsPlayerLoaded)
             {
                 _hook?.Original(casterEntityId, casterPtr, targetPos, header, effects, targetEntityIds);

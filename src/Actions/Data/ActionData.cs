@@ -597,6 +597,7 @@ internal static class RuledOutActions
         29513,  // Shukuchi (NIN PvP)
         29551,  // Regress (RPR PvP)
         11401,  // Loom (BLU)
+        21069,  // Maelstrom Aetheryte Ticket (item action collides with "Absolute Protect")
     }.ToFrozenSet();
 }
 

@@ -18,6 +18,11 @@ internal static unsafe class ActionWatcher
     private static Hook<ActionManager.Delegates.UseAction>? _useActionHook;
     private static Hook<ActionManager.Delegates.UseActionLocation>? _useActionLocationHook;
 
+    // Sequences of item / general actions. Their action ids can collide with the action sheet
+    // (e.g. the Aetheryte Ticket resolves to "Absolute Protect"), so their effects are never drawn.
+    private static readonly Dictionary<uint, DateTime> _suppressedSeqs = new();
+    private const double SuppressedSeqLifetimeSeconds = 30;
+
     public static void Enable()
     {
         if (_useActionHook != null) return;
@@ -57,6 +62,28 @@ internal static unsafe class ActionWatcher
         _useActionLocationHook = null;
     }
 
+    /// <summary>
+    /// True if the sequence belongs to an item or general action that must not be drawn.
+    /// The entry is consumed so a later action with the same sequence is not skipped.
+    /// </summary>
+    internal static bool TryConsumeSuppressedSeq(uint seq)
+    {
+        if (seq == 0 || _suppressedSeqs.Count == 0) return false;
+
+        var now = DateTime.Now;
+        var expired = new List<uint>();
+        foreach (var (key, time) in _suppressedSeqs)
+        {
+            if ((now - time).TotalSeconds > SuppressedSeqLifetimeSeconds) expired.Add(key);
+        }
+        foreach (var key in expired) _suppressedSeqs.Remove(key);
+
+        if (!_suppressedSeqs.Remove(seq)) return false;
+
+        Plugin.LogDebug($"[ActionWatcher] Suppressed effect for non-action seq {seq}");
+        return true;
+    }
+
     private static bool UseActionDetour(ActionManager* actionManager, ActionType actionType, uint actionId,
         ulong targetObjectId, uint extraParam, ActionManager.UseActionMode useType, uint comboRouteId, bool* outOptAreaTargeted)
     {
@@ -69,6 +96,12 @@ internal static unsafe class ActionWatcher
         try
         {
             Plugin.LogDebug($"[ActionWatcher] UseAction: Action={actionId}, Type={actionType}, Target={targetObjectId:X}, UseType={useType}, Ret={ret}, PreviousSeq={previousSeq}, CurrentSeq={currentSeq}");
+
+            // Items and other non-action types are never drawn: their ids are not actions and
+            // may point at unrelated action sheet rows. Item use returns Ret=False, so this
+            // must not depend on startedNewAction - only on a new sequence.
+            if (!ShouldProcessActionType((byte)actionType) && currentSeq > 0 && currentSeq != previousSeq)
+                _suppressedSeqs[currentSeq] = DateTime.Now;
 
             if (startedNewAction)
                 DrawCastingPreview((byte)actionType);
