@@ -1,0 +1,18 @@
+{
+  "Name": "ActionEffectRangeReborn",
+  "Author": "Neofite",
+  "InternalName": "ActionEffectRangeReborn",
+  "AssemblyVersion": "1.0.1.0",
+  "Description": "Shows the area of effect of the action you are using directly in the game world. Circles, cones and lines are projected onto the ground, so you can see exactly where an attack, a heal or a ground-targeted effect will land - before it happens. Supports point blank and targeted circles, directional cones and lines, ground targeted effects, pet and summon actions, casting previews and long lasting effects such as Liturgy of the Bell or Asylum.",
+  "Punchline": "See where your AoE actually lands - circles, cones and lines drawn in the game world.",
+  "DalamudApiLevel": 15,
+  "Tags": [
+    "UI",
+    "AoE",
+    "effect",
+    "range",
+    "indicator"
+  ],
+  "RepoUrl": "https://github.com/Neofite/ActionEffectRangeReborn",
+  "LoadPriority": 0
+}

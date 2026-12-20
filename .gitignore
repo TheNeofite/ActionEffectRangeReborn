@@ -1,0 +1,8 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+PROJECT_HANDOFF.md
+build.ps1
+images/old-icon.png
